@@ -1,7 +1,8 @@
 import User from "../models/user.model.js";
+import RefreshToken from "../models/refreshtoken.model.js"
 import { signupSchema, loginSchema } from "../validator/auth.validator.js"
 
-import {registerUser, loginUser}from "../services/auth.service.js";
+import {registerUser, loginUser, refreshAccessToken}from "../services/auth.service.js";
 
 export const signup = async (req,res,next) => {
   try {
@@ -78,4 +79,25 @@ export const getProfile = async (req,res,next) => {
   } catch (error) {
     next(error);
   }
+};
+
+export const refreshToken = async (req,res,next) => {
+
+  try {
+
+    const  {refreshToken}  = req.body;
+
+    const accessToken = await refreshAccessToken(
+        refreshToken
+      );
+
+    res.status(200).json({
+      success: true,
+      accessToken,
+    });
+
+  } catch (error) {
+    next(error);
+  }
+
 };

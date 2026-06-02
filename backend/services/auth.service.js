@@ -2,6 +2,7 @@ import bcrypt from "bcrypt";
 import User from "../models/user.model.js";
 import RefreshToken from "../models/refreshtoken.model.js";
 import {generateAccessToken,generateRefreshToken,} from "../utils/token.utils.js";
+import jwt from "jsonwebtoken";
 
 export const registerUser = async ({
   name,
@@ -68,4 +69,43 @@ export const loginUser = async (email,password) => {
     accessToken,
     refreshToken,
   };
+};
+
+export const refreshAccessToken = async (refreshToken) => {
+
+  if (!refreshToken) {
+    const error = new Error(
+      "Refresh token required"
+    );
+
+    error.statusCode = 401;
+
+    throw error;
+  }
+
+  const storedToken = await RefreshToken.findOne({
+      token: refreshToken,
+    });
+
+  if (!storedToken) {
+    const error = new Error(
+      "Invalid refresh token"
+    );
+
+    error.statusCode = 401;
+
+    throw error;
+  }
+
+  const decoded = jwt.verify(
+    refreshToken,
+    process.env.REFRESH_SECRET
+  );
+
+  const accessToken =
+    generateAccessToken(
+      decoded.userId
+    );
+
+  return accessToken;
 };
