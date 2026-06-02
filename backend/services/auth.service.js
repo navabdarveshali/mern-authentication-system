@@ -1,5 +1,7 @@
 import bcrypt from "bcrypt";
 import User from "../models/user.model.js";
+import RefreshToken from "../models/refreshtoken.model.js";
+import {generateAccessToken,generateRefreshToken,} from "../utils/token.utils.js";
 
 export const registerUser = async ({
   name,
@@ -29,4 +31,41 @@ export const registerUser = async ({
   });
 
   return user;
+};
+
+export const loginUser = async (email,password) => {
+  const user = await User.findOne({email});
+
+  if (!user) {
+    const error = new Error("Invalid credentials");
+
+    error.statusCode = 401;
+
+    throw error;
+  }
+
+  const isMatch = await bcrypt.compare(password,user.password);
+
+  if (!isMatch) {
+    const error = new Error("Invalid credentials");
+
+    error.statusCode = 401;
+
+    throw error;
+  }
+
+  const accessToken = generateAccessToken(user._id);
+
+  const refreshToken = generateRefreshToken(user._id);
+
+  await RefreshToken.create({
+    userId: user._id,
+    token: refreshToken,
+  });
+
+  return {
+    user,
+    accessToken,
+    refreshToken,
+  };
 };
