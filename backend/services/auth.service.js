@@ -109,3 +109,11 @@ export const refreshAccessToken = async (refreshToken) => {
 
   return accessToken;
 };
+
+export const logoutUser = async (refreshToken) => {
+
+  await RefreshToken.deleteOne({
+    token: refreshToken,
+  });
+
+};
