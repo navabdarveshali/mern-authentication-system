@@ -3,6 +3,8 @@ import cors from 'cors';
 // import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import User from "./models/user.model.js";
+import errorHandler from "./middleware/errorHandler.js";
+import authRoutes from "./routes/auth.routes.js";
 
 const app = express();
 
@@ -23,5 +25,7 @@ app.get("/test-user", async (req, res) => {
 
   res.json(users);
 });
+app.use("/api/auth",authRoutes);
+app.use(errorHandler);
 
 export default app;
